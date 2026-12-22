@@ -46,8 +46,6 @@
       font-size: 0.95rem;
       box-shadow: 0 4px 14px rgba(56, 189, 248, 0.25);
     }
-
-    /* KPI Grid */
     .grid-kpi {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
@@ -76,11 +74,7 @@
       border-radius: 999px;
       transition: width 0.6s ease;
     }
-
-    /* Section Titles */
     h2 { font-size: 1.15rem; margin: 24px 0 12px; display: flex; align-items: center; gap: 8px; }
-
-    /* Weekly Plan */
     .week-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
@@ -101,4 +95,434 @@
     .day-card.today { box-shadow: 0 0 0 2px var(--accent); }
     .day-head { display: flex; justify-content: space-between; align-items: center; font-weight: 700; font-size: 0.9rem; }
     .day-plan { font-size: 0.82rem; color: var(--muted); line-height: 1.35; }
-    .
+    .day-status {
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 6px;
+      text-align: center;
+      background: #0f172a;
+      color: var(--muted);
+    }
+    .day-card.done .day-status { background: #22c55e28; color: #4ade80; }
+    .grid-charts {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+    .chart-box { position: relative; height: 240px; width: 100%; }
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .filters { display: flex; gap: 6px; flex-wrap: wrap; }
+    .btn-filter {
+      background: var(--card);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .btn-filter.active { background: var(--accent); color: #082f49; border-color: var(--accent); font-weight: 700; }
+    .table-wrap {
+      overflow-x: auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+    }
+    table { width: 100%; border-collapse: collapse; min-width: 640px; }
+    th, td { padding: 12px 14px; text-align: right; border-bottom: 1px solid #243247; font-size: 0.9rem; }
+    th { background: #0f172a99; color: var(--muted); font-weight: 600; white-space: nowrap; }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: var(--card-hover); }
+    .badge { padding: 3px 9px; border-radius: 6px; font-size: 0.78rem; font-weight: 700; white-space: nowrap; }
+    .run { background: #0284c733; color: #38bdf8; }
+    .interval { background: #a78bfa33; color: #c4b5fd; }
+    .strength { background: #f59e0b33; color: #fbbf24; }
+    .yoga { background: #22c55e33; color: #4ade80; }
+    .pace-note { display: block; font-size: 0.73rem; color: #c4b5fd; margin-top: 2px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>דשבורד הכנה ליום סיירות</h1>
+      <div class="subtitle">מסונכרן אוטומטית מה-Garmin Forerunner 165 | יעד 5 ק"מ: מתחת ל-20:00</div>
+    </div>
+    <div class="countdown" id="countdown">טוען ספירה לאחור...</div>
+  </header>
+
+  <div class="grid-kpi">
+    <div class="card">
+      <div class="label"><span>סה"כ ק"מ ריצה (30 יום)</span><span>🏃</span></div>
+      <div class="val" id="totalKm">-</div>
+      <div class="sub" id="runCountSub">-</div>
+    </div>
+    <div class="card">
+      <div class="label"><span>יעד 5 ק"מ (Sub-20)</span><span>🎯</span></div>
+      <div class="val" id="best5k">-</div>
+      <div class="sub" id="gap5k">-</div>
+      <div class="progress-wrap"><div class="progress-bar" id="progress5k" style="width:0%"></div></div>
+    </div>
+    <div class="card">
+      <div class="label"><span>קצב אינטרוולים נקי (אחרון)</span><span>⚡</span></div>
+      <div class="val" id="intervalPace">-</div>
+      <div class="sub">מתוך INTERVAL_ACTIVE (ללא הליכות)</div>
+    </div>
+    <div class="card">
+      <div class="label"><span>VO₂ Max אחרון</span><span>❤️</span></div>
+      <div class="val" id="vo2Max">-</div>
+      <div class="sub" id="avgPaceSub">-</div>
+    </div>
+  </div>
+
+  <h2>📅 תוכנית שבועית (סנכרון אוטומטי)</h2>
+  <div class="week-grid" id="weekGrid"></div>
+
+  <div class="grid-charts">
+    <div class="card">
+      <div class="label"><span>קילומטראז' שבועי (ק"מ)</span></div>
+      <div class="chart-box"><canvas id="weeklyKmChart"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="label"><span>מגמת קצב ממוצע (דק'/ק"מ) ו-VO₂ Max</span></div>
+      <div class="chart-box"><canvas id="paceVo2Chart"></canvas></div>
+    </div>
+  </div>
+
+  <div class="toolbar">
+    <h2 style="margin:0;">📋 היסטוריית אימונים מלאה</h2>
+    <div class="filters">
+      <button class="btn-filter active" data-filter="all">הכול</button>
+      <button class="btn-filter" data-filter="running">ריצות בלבד</button>
+      <button class="btn-filter" data-filter="interval">אינטרוולים</button>
+      <button class="btn-filter" data-filter="strength_training">כוח</button>
+      <button class="btn-filter" data-filter="yoga">יוגה</button>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>תאריך</th>
+          <th>סוג / שם</th>
+          <th>מרחק</th>
+          <th>זמן</th>
+          <th>קצב (דק'/ק"מ)</th>
+          <th>דופק ממוצע</th>
+          <th>VO₂ Max</th>
+        </tr>
+      </thead>
+      <tbody id="activitiesBody">
+        <tr><td colspan="7" style="text-align:center;">טוען נתונים מ-runs.json...</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <script>
+    const targetDate = new Date("2027-01-12T06:00:00");
+    const now = new Date();
+    const diffDays = Math.ceil((targetDate - now) / (1000 * 60 * 60 * 24));
+    document.getElementById("countdown").textContent =
+      diffDays > 0 ? `עוד ${diffDays} ימים ליום סיירות!` : "היום זה היום — בהצלחה!";
+
+    function formatTime(sec) {
+      if (!sec || sec <= 0 || !isFinite(sec)) return "-";
+      const m = Math.floor(sec / 60);
+      const s = Math.round(sec % 60).toString().padStart(2, "0");
+      return `${m}:${s}`;
+    }
+
+    function formatPace(distMeters, sec) {
+      if (!distMeters || distMeters < 100 || !sec) return "-";
+      return formatTime(sec / (distMeters / 1000));
+    }
+
+    function getActiveIntervalInfo(a) {
+      const splits = a.splitSummaries || [];
+      const active = splits.find(s => s.splitType === "INTERVAL_ACTIVE");
+      if (!active || !active.distance || !active.duration) return null;
+      return {
+        distance: active.distance,
+        duration: active.duration,
+        paceSec: active.duration / (active.distance / 1000),
+        paceStr: formatPace(active.distance, active.duration),
+        splitsCount: active.noOfSplits || 0
+      };
+    }
+
+    function isIntervalRun(a) {
+      return Boolean(getActiveIntervalInfo(a)) || (a.activityName || "").includes("אינטרוול");
+    }
+
+    function getStartOfWeekSunday(date) {
+      const d = new Date(date);
+      d.setHours(0, 0, 0, 0);
+      d.setDate(d.getDate() - d.getDay());
+      return d;
+    }
+
+    const WEEKLY_PLAN = [
+      { dayIdx: 0, name: "ראשון", label: "ריצת נפח / קצב נוח (4-5 ק\"מ)", match: ["running"] },
+      { dayIdx: 1, name: "שני", label: "אימון כוח + יוגה לשחרור", match: ["strength_training", "yoga"] },
+      { dayIdx: 2, name: "שלישי", label: "ריצת בסיס / טמפו (5 ק\"מ)", match: ["running"] },
+      { dayIdx: 3, name: "רביעי", label: "מנוחה / התאוששות אקטיבית", match: [] },
+      { dayIdx: 4, name: "חמישי", label: "ריצת רצף קלה (4-5 ק\"מ)", match: ["running"] },
+      { dayIdx: 5, name: "שישי", label: "אינטרוולים (400×5 / מהירות)", match: ["interval", "running"] },
+      { dayIdx: 6, name: "שבת", label: "מנוחה / מתיחות", match: [] }
+    ];
+
+    let allActivities = [];
+    let weeklyChartInstance = null;
+    let paceChartInstance = null;
+
+    function renderWeeklyPlan(data) {
+      const weekStart = getStartOfWeekSunday(new Date());
+      const todayIdx = new Date().getDay();
+      const grid = document.getElementById("weekGrid");
+
+      grid.innerHTML = WEEKLY_PLAN.map(plan => {
+        const d = new Date(weekStart);
+        d.setDate(weekStart.getDate() + plan.dayIdx);
+        const isoDate = d.toISOString().slice(0, 10);
+        const dayActs = data.filter(a => (a.startTimeLocal || "").slice(0, 10) === isoDate);
+
+        const matched = plan.match.length > 0 && dayActs.some(a => {
+          const type = a.activityType?.typeKey || "";
+          if (plan.match.includes("interval") && isIntervalRun(a)) return true;
+          return plan.match.includes(type);
+        });
+
+        const isRest = plan.match.length === 0;
+        const statusText = matched
+          ? `✓ בוצע (${dayActs.map(a => a.activityName).join(", ")})`
+          : isRest && dayActs.length === 0
+            ? "יום מנוחה"
+            : dayActs.length > 0
+              ? `✓ ${dayActs.map(a => a.activityName).join(", ")}`
+              : "ממתין לביצוע";
+
+        const classes = ["day-card"];
+        if (matched || dayActs.length > 0) classes.push("done");
+        if (plan.dayIdx === todayIdx) classes.push("today");
+
+        return `
+          <div class="${classes.join(" ")}">
+            <div class="day-head">
+              <span>${plan.name}</span>
+              <span style="color:var(--muted);font-weight:500;">${d.getDate()}/${d.getMonth() + 1}</span>
+            </div>
+            <div class="day-plan">${plan.label}</div>
+            <div class="day-status">${statusText}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderTable(filter = "all") {
+      const filtered = allActivities.filter(a => {
+        const type = a.activityType?.typeKey || "";
+        if (filter === "all") return true;
+        if (filter === "interval") return isIntervalRun(a);
+        return type === filter;
+      });
+
+      const tbody = document.getElementById("activitiesBody");
+      if (!filtered.length) {
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--muted);">אין אימונים להצגה בסינון זה</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(a => {
+        const type = a.activityType?.typeKey || "";
+        const intervalInfo = getActiveIntervalInfo(a);
+        const badgeClass = intervalInfo ? "interval" : type === "running" ? "run" : type === "yoga" ? "yoga" : "strength";
+        const dateStr = (a.startTimeLocal || "").slice(0, 10).split("-").reverse().join("/");
+        const distStr = a.distance > 0 ? (a.distance / 1000).toFixed(2) + ' ק"מ' : "-";
+        const hrStr = a.averageHR ? `${Math.round(a.averageHR)} bpm` : "-";
+        const vo2Str = a.vO2MaxValue || "-";
+
+        let paceHtml = "-";
+        if (intervalInfo) {
+          paceHtml = `<strong>${intervalInfo.paceStr}</strong><span class="pace-note">אינטרוול נקי (${intervalInfo.splitsCount}×${Math.round(intervalInfo.distance / (intervalInfo.splitsCount || 1))}מ')</span>`;
+        } else if (type === "running") {
+          paceHtml = formatPace(a.distance, a.duration);
+        }
+
+        return `
+          <tr>
+            <td>${dateStr}</td>
+            <td><span class="badge ${badgeClass}">${a.activityName || type}</span></td>
+            <td>${distStr}</td>
+            <td>${formatTime(a.duration || 0)}</td>
+            <td>${paceHtml}</td>
+            <td>${hrStr}</td>
+            <td>${vo2Str}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function renderCharts(runs) {
+      const weekBuckets = {};
+      runs.forEach(a => {
+        const d = new Date((a.startTimeLocal || "").replace(" ", "T"));
+        const ws = getStartOfWeekSunday(d);
+        const key = `${ws.getDate()}/${ws.getMonth() + 1}`;
+        weekBuckets[key] = (weekBuckets[key] || 0) + (a.distance || 0) / 1000;
+      });
+      const weekLabels = Object.keys(weekBuckets).reverse();
+      const weekValues = weekLabels.map(k => +weekBuckets[k].toFixed(2));
+
+      if (weeklyChartInstance) weeklyChartInstance.destroy();
+      weeklyChartInstance = new Chart(document.getElementById("weeklyKmChart"), {
+        type: "bar",
+        data: {
+          labels: weekLabels,
+          datasets: [{
+            label: 'ק"מ שבועי',
+            data: weekValues,
+            backgroundColor: "rgba(56, 189, 248, 0.7)",
+            borderColor: "#38bdf8",
+            borderWidth: 1,
+            borderRadius: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { ticks: { color: "#94a3b8" }, grid: { display: false } },
+            y: { beginAtZero: true, ticks: { color: "#94a3b8" }, grid: { color: "#243247" } }
+          }
+        }
+      });
+
+      const chronoRuns = [...runs].reverse();
+      const labels = chronoRuns.map(a => (a.startTimeLocal || "").slice(5, 10).split("-").reverse().join("/"));
+      const paceMinutes = chronoRuns.map(a => {
+        const intervalInfo = getActiveIntervalInfo(a);
+        const secPerKm = intervalInfo ? intervalInfo.paceSec : (a.duration / (a.distance / 1000));
+        return +(secPerKm / 60).toFixed(2);
+      });
+      const vo2Values = chronoRuns.map(a => a.vO2MaxValue || null);
+
+      if (paceChartInstance) paceChartInstance.destroy();
+      paceChartInstance = new Chart(document.getElementById("paceVo2Chart"), {
+        type: "line",
+        data: {
+          labels,
+          datasets: [
+            {
+              label: "קצב (דק'/ק\"מ)",
+              data: paceMinutes,
+              borderColor: "#38bdf8",
+              backgroundColor: "rgba(56, 189, 248, 0.15)",
+              tension: 0.3,
+              yAxisID: "yPace",
+              fill: true
+            },
+            {
+              label: "VO₂ Max",
+              data: vo2Values,
+              borderColor: "#22c55e",
+              backgroundColor: "#22c55e",
+              tension: 0.3,
+              spanGaps: true,
+              yAxisID: "yVo2"
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { labels: { color: "#cbd5e1" } } },
+          scales: {
+            x: { ticks: { color: "#94a3b8" }, grid: { display: false } },
+            yPace: {
+              type: "linear",
+              position: "right",
+              reverse: true,
+              ticks: { color: "#38bdf8" },
+              grid: { color: "#243247" }
+            },
+            yVo2: {
+              type: "linear",
+              position: "left",
+              ticks: { color: "#22c55e" },
+              grid: { display: false }
+            }
+          }
+        }
+      });
+    }
+
+    fetch("./runs.json?v=" + Date.now())
+      .then(res => res.json())
+      .then(data => {
+        allActivities = data;
+        const runs = data.filter(a => a.activityType?.typeKey === "running");
+
+        const totalDist = runs.reduce((sum, a) => sum + (a.distance || 0), 0);
+        const totalDur = runs.reduce((sum, a) => sum + (a.duration || 0), 0);
+        const latestVo2 = runs.find(a => a.vO2MaxValue)?.vO2MaxValue || "-";
+
+        document.getElementById("totalKm").textContent = (totalDist / 1000).toFixed(1) + ' ק"מ';
+        document.getElementById("runCountSub").textContent = `${runs.length} ריצות מתועדות`;
+        document.getElementById("vo2Max").textContent = latestVo2;
+        document.getElementById("avgPaceSub").textContent = `קצב כללי ממוצע: ${formatPace(totalDist, totalDur)} דק'/ק"מ`;
+
+        const latestInterval = runs.map(getActiveIntervalInfo).find(Boolean);
+        document.getElementById("intervalPace").textContent = latestInterval ? latestInterval.paceStr : "-";
+
+        const best5kSplits = runs.map(a => a.fastestSplit_5000).filter(Boolean);
+        let best5kSec = best5kSplits.length ? Math.min(...best5kSplits) : null;
+        let isEstimated = false;
+        if (!best5kSec) {
+          const bestMile = runs.map(a => a.fastestSplit_1609).filter(Boolean);
+          if (bestMile.length) {
+            best5kSec = Math.min(...bestMile) * 3.15;
+            isEstimated = true;
+          }
+        }
+        if (best5kSec) {
+          document.getElementById("best5k").textContent = formatTime(best5kSec);
+          const diffSec = Math.max(0, best5kSec - 1200);
+          document.getElementById("gap5k").textContent = isEstimated
+            ? `הערכה לפי מייל מהיר | חסרות ${formatTime(diffSec)} ל-20:00`
+            : diffSec > 0 ? `עוד ${formatTime(diffSec)} ליעד 20:00` : "השגת את היעד!";
+          const pct = Math.min(100, Math.max(10, Math.round((1200 / best5kSec) * 100)));
+          document.getElementById("progress5k").style.width = pct + "%";
+        } else {
+          document.getElementById("best5k").textContent = "-";
+          document.getElementById("gap5k").textContent = "חסרה ריצת 5 ק\"מ";
+        }
+
+        renderWeeklyPlan(data);
+        renderCharts(runs);
+        renderTable("all");
+      })
+      .catch(() => {
+        document.getElementById("activitiesBody").innerHTML =
+          '<tr><td colspan="7" style="text-align:center;color:#f87171;">שגיאה בטעינת runs.json</td></tr>';
+      });
+
+    document.querySelectorAll(".btn-filter").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".btn-filter").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        renderTable(btn.dataset.filter);
+      });
+    });
+  </script>
+</body>
+</html>
