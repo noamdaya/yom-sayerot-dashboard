@@ -18,7 +18,8 @@ token_req = urllib.request.Request(
     method="POST",
     headers={
         "Authorization": f"ApiKey {API_KEY}",
-        "Accept": "application/json",
+        "Accept": "*/*",
+        "User-Agent": "python-urllib/3.11",
     },
 )
 
@@ -47,6 +48,7 @@ req = urllib.request.Request(
     headers={
         "Authorization": f"Bearer {access_token}",
         "Accept": "application/json",
+        "User-Agent": "python-urllib/3.11",
     },
 )
 
