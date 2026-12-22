@@ -1,0 +1,1015 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>דשבורד הכנה ליום הסיירות | 12.1.2027</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Google Fonts: Heebo -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Heebo', 'sans-serif'],
+          },
+          colors: {
+            slateBg: '#0f172a',
+            cardBg: '#1e293b',
+            cardBorder: '#334155',
+            accentEmerald: '#10b981',
+            accentBlue: '#3b82f6',
+            accentAmber: '#f59e0b',
+            accentRose: '#f43f5e',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Heebo', sans-serif;
+      background-color: #0f172a;
+      color: #f8fafc;
+      -webkit-tap-highlight-color: transparent;
+    }
+    /* Custom scrollbar for dark mode */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0f172a;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 9999px;
+    }
+    .tab-active {
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      color: #ffffff;
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35);
+    }
+    .glass-card {
+      background: rgba(30, 41, 59, 0.85);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(51, 65, 85, 0.8);
+    }
+    .checkbox-custom:checked + label span.check-box {
+      background-color: #10b981;
+      border-color: #10b981;
+    }
+    .checkbox-custom:checked + label span.check-box svg {
+      opacity: 1;
+    }
+    .checkbox-custom:checked + label span.check-text {
+      text-decoration: line-through;
+      color: #94a3b8;
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-24 md:pb-12">
+
+  <!-- Top App Header -->
+  <header class="sticky top-0 z-30 glass-card border-b border-slate-700/70">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-blue-600 flex items-center justify-center shadow-lg shadow-emerald-500/20">
+          <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-extrabold tracking-tight leading-tight">הכנה ליום הסיירות</h1>
+          <p class="text-xs text-slate-400">Garmin Forerunner 165 • מגדל העמק / גבת</p>
+        </div>
+      </div>
+
+      <!-- Countdown Pill -->
+      <div class="flex items-center gap-2">
+        <div class="bg-slate-800/90 border border-emerald-500/40 rounded-xl px-3 py-1.5 text-center">
+          <span class="block text-[10px] text-emerald-400 font-semibold leading-none">ספירה לאחור (12.1.2027)</span>
+          <span id="countdown-days" class="text-sm sm:text-base font-black text-white">-- ימים</span>
+        </div>
+        <button onclick="openAddRunModal()" class="hidden sm:inline-flex items-center gap-1.5 bg-emerald-500 hover:bg-emerald-600 active:scale-95 transition text-white font-bold text-sm px-4 py-2 rounded-xl shadow-lg shadow-emerald-500/25">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+          </svg>
+          הוסף ריצה
+        </button>
+      </div>
+    </div>
+
+    <!-- Desktop Navigation Tabs -->
+    <nav class="hidden md:flex max-w-6xl mx-auto px-4 pb-3 gap-2">
+      <button onclick="switchTab('overview')" id="tab-btn-overview" class="tab-btn tab-active px-4 py-2 rounded-xl text-sm font-bold transition">סקירה</button>
+      <button onclick="switchTab('analytics')" id="tab-btn-analytics" class="tab-btn text-slate-300 hover:bg-slate-800 px-4 py-2 rounded-xl text-sm font-bold transition">גרפים ונתונים</button>
+      <button onclick="switchTab('plan')" id="tab-btn-plan" class="tab-btn text-slate-300 hover:bg-slate-800 px-4 py-2 rounded-xl text-sm font-bold transition">תוכנית שבועית</button>
+      <button onclick="switchTab('bio')" id="tab-btn-bio" class="tab-btn text-slate-300 hover:bg-slate-800 px-4 py-2 rounded-xl text-sm font-bold transition">ביומכניקה והתאוששות</button>
+    </nav>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="max-w-6xl mx-auto px-4 py-6 space-y-6">
+
+    <!-- ======================= TAB 1: OVERVIEW ======================= -->
+    <section id="tab-overview" class="tab-section space-y-6">
+      <!-- Live Countdown Banner -->
+      <div class="relative overflow-hidden rounded-2xl bg-gradient-to-l from-slate-800 via-slate-800/95 to-emerald-950/60 border border-slate-700 p-5 sm:p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 relative z-10">
+          <div>
+            <span class="inline-flex items-center gap-1.5 text-xs font-bold bg-emerald-500/20 text-emerald-400 px-2.5 py-1 rounded-full mb-2">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+              יעד: יום שני, 12 בינואר 2027
+            </span>
+            <h2 class="text-2xl sm:text-3xl font-black text-white">ממשיכים לבנות כושר ומכניקה נקייה</h2>
+            <p class="text-sm text-slate-300 mt-1">כל הנתונים נשמרים מקומית בדפדפן שלך — ללא צורך במנוי.</p>
+          </div>
+          <div class="flex items-center gap-3 self-start sm:self-center">
+            <div class="bg-slate-900/80 border border-slate-700 rounded-2xl px-5 py-3 text-center min-w-[100px]">
+              <div id="banner-days" class="text-3xl sm:text-4xl font-black text-emerald-400">--</div>
+              <div class="text-xs text-slate-400 font-medium">ימים נותרו</div>
+            </div>
+            <button onclick="openAddRunModal()" class="sm:hidden bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-sm px-4 py-3 rounded-2xl shadow-lg shadow-emerald-500/25">
+              + הוסף ריצה
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- KPI Cards Grid -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div class="glass-card rounded-2xl p-4">
+          <div class="flex items-center justify-between text-slate-400 text-xs font-medium mb-1">
+            <span>מרחק כולל</span>
+            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+          </div>
+          <div class="text-2xl sm:text-3xl font-black text-white"><span id="kpi-distance">14.25</span> <span class="text-sm font-semibold text-slate-400">ק״מ</span></div>
+          <div id="kpi-runs-count" class="text-xs text-emerald-400 mt-1">3 ריצות מתועדות</div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-4">
+          <div class="flex items-center justify-between text-slate-400 text-xs font-medium mb-1">
+            <span>קאדנס ממוצע</span>
+            <span class="w-2 h-2 rounded-full bg-blue-400"></span>
+          </div>
+          <div class="text-2xl sm:text-3xl font-black text-white"><span id="kpi-cadence">165</span> <span class="text-sm font-semibold text-slate-400">צל״ד</span></div>
+          <div class="text-xs text-blue-400 mt-1">יעד: 166–170 צל״ד</div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-4">
+          <div class="flex items-center justify-between text-slate-400 text-xs font-medium mb-1">
+            <span>קצב שיא</span>
+            <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+          </div>
+          <div class="text-2xl sm:text-3xl font-black text-white"><span id="kpi-best-pace">4:14</span> <span class="text-sm font-semibold text-slate-400">/ק״מ</span></div>
+          <div class="text-xs text-amber-400 mt-1">ספרינט סיום (20.12)</div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-4">
+          <div class="flex items-center justify-between text-slate-400 text-xs font-medium mb-1">
+            <span>מגע עם הקרקע (ממוצע)</span>
+            <span class="w-2 h-2 rounded-full bg-rose-400"></span>
+          </div>
+          <div class="text-2xl sm:text-3xl font-black text-white"><span id="kpi-gct">270</span> <span class="text-sm font-semibold text-slate-400">ms</span></div>
+          <div class="text-xs text-slate-400 mt-1">הטוב ביותר: 261 ms</div>
+        </div>
+      </div>
+
+      <!-- Highlight Cards: Latest Run + Next Workout -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <!-- Latest Run Card -->
+        <div id="latest-run-card" class="glass-card rounded-2xl p-5 flex flex-col justify-between">
+          <!-- Populated dynamically via JS -->
+        </div>
+
+        <!-- Next Workout Card -->
+        <div class="glass-card rounded-2xl p-5 border-r-4 border-r-blue-500 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold bg-blue-500/20 text-blue-400 px-2.5 py-1 rounded-full">האימון הבא המתוכנן</span>
+              <span class="text-xs text-slate-400">חמישי • 24.12</span>
+            </div>
+            <h3 class="text-xl font-extrabold text-white">אינטרוולים: 6×400 מטר</h3>
+            <p class="text-sm text-slate-300 mt-1">קצב מטרה: <strong class="text-emerald-400">4:20–4:40 ד״ק/ק״מ</strong> עם <strong class="text-white">90 שניות מנוחה</strong> (הליכה/ג׳וגינג קל) בין מקטעים.</p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-700/70 space-y-1.5 text-xs text-slate-300">
+            <div class="flex items-center gap-2">
+              <span class="text-emerald-400">●</span>
+              <span>חימום: 10 דק׳ ריצה קלה + Monster Walks ו-Short Foot</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="text-amber-400">●</span>
+              <span>דגש טכני: לשמור על ״פסי רכבת״ גם במהירות גבוהה</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Daily Recovery Checklist -->
+      <div class="glass-card rounded-2xl p-5">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <h3 class="text-lg font-extrabold text-white">צ׳ק-ליסט יומי (נשמר אוטומטית)</h3>
+            <p class="text-xs text-slate-400">שמירה על הרגליים, הקשת וההתאוששות לקראת האימון הבא</p>
+          </div>
+          <button onclick="resetChecklist()" class="text-xs text-slate-400 hover:text-white transition">איפוס</button>
+        </div>
+
+        <div id="checklist-container" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================= TAB 2: ANALYTICS & CHARTS ======================= -->
+    <section id="tab-analytics" class="tab-section hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-2xl font-black text-white">גרפים ונתונים מ-Garmin</h2>
+          <p class="text-sm text-slate-400">השוואת קצב, דופק ומדדי ביומכניקה לאורך ההכנה</p>
+        </div>
+        <button onclick="openAddRunModal()" class="inline-flex items-center justify-center gap-1.5 bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-sm px-4 py-2.5 rounded-xl shadow-lg shadow-emerald-500/20">
+          + הוסף ריצה חדשה
+        </button>
+      </div>
+
+      <!-- Charts Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="glass-card rounded-2xl p-4 sm:p-5">
+          <h3 class="text-base font-bold text-white mb-1">קצב ממוצע (שניות/ק״מ) ודופק ממוצע</h3>
+          <p class="text-xs text-slate-400 mb-4">ככל שעמודת הקצב נמוכה יותר — הריצה מהירה יותר</p>
+          <div class="relative h-64 w-full">
+            <canvas id="paceHrChart"></canvas>
+          </div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-4 sm:p-5">
+          <h3 class="text-base font-bold text-white mb-1">מגמת ביומכניקה (קאדנס ומגע עם הקרקע)</h3>
+          <p class="text-xs text-slate-400 mb-4">קאדנס (צל״ד) מול זמן מגע עם הקרקע (ms)</p>
+          <div class="relative h-64 w-full">
+            <canvas id="bioChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Run History Table -->
+      <div class="glass-card rounded-2xl overflow-hidden">
+        <div class="p-4 sm:p-5 border-b border-slate-700/70 flex items-center justify-between">
+          <h3 class="text-base font-bold text-white">היסטוריית ריצות מלאה</h3>
+          <span id="table-count" class="text-xs bg-slate-700 text-slate-300 px-2.5 py-1 rounded-full">3 ריצות</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-right text-sm">
+            <thead class="bg-slate-800/80 text-slate-400 text-xs">
+              <tr>
+                <th class="px-4 py-3 font-semibold">תאריך</th>
+                <th class="px-4 py-3 font-semibold">מרחק</th>
+                <th class="px-4 py-3 font-semibold">זמן</th>
+                <th class="px-4 py-3 font-semibold">קצב (שיא)</th>
+                <th class="px-4 py-3 font-semibold">דופק (ממוצע/מרבי)</th>
+                <th class="px-4 py-3 font-semibold">קאדנס</th>
+                <th class="px-4 py-3 font-semibold">GCT / אנכי</th>
+                <th class="px-4 py-3 font-semibold">הערות</th>
+                <th class="px-4 py-3 font-semibold text-center">מחיקה</th>
+              </tr>
+            </thead>
+            <tbody id="runs-table-body" class="divide-y divide-slate-700/60">
+              <!-- Populated via JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================= TAB 3: TRAINING PLAN & TAPER ======================= -->
+    <section id="tab-plan" class="tab-section hidden space-y-6">
+      <div>
+        <h2 class="text-2xl font-black text-white">תוכנית שבועית וטייפר ל-12.1.2027</h2>
+        <p class="text-sm text-slate-400">חלוקה ל-3 שלבים מדורגים עד ליום הסיירות</p>
+      </div>
+
+      <div class="space-y-4">
+        <!-- Phase 1 -->
+        <div class="glass-card rounded-2xl p-5 border-r-4 border-r-emerald-500">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <span class="text-xs font-bold text-emerald-400">שלב 1 • 21–27 בדצמבר</span>
+              <h3 class="text-lg font-extrabold text-white">שבוע איכות ובסיס</h3>
+            </div>
+            <span class="text-xs bg-emerald-500/20 text-emerald-400 font-bold px-3 py-1 rounded-full">שבוע נוכחי</span>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-sm">
+            <div class="bg-slate-800/70 rounded-xl p-3 border border-emerald-500/30">
+              <div class="flex items-center justify-between mb-1">
+                <span class="font-bold text-white">שלישי (22.12)</span>
+                <span class="text-xs text-emerald-400 font-bold">בוצע ✓</span>
+              </div>
+              <p class="text-xs text-slate-300">ריצת נפח קלה בגבת (5.05 ק״מ ב-6:14) + יוגה ב-19:30 לשחרור ארבע ראשי ותאומים.</p>
+            </div>
+            <div class="bg-slate-800/70 rounded-xl p-3 border border-slate-700">
+              <div class="flex items-center justify-between mb-1">
+                <span class="font-bold text-white">רביעי (23.12)</span>
+                <span class="text-xs text-slate-400">מחר</span>
+              </div>
+              <p class="text-xs text-slate-300">מנוחה מלאה מריצה, מוביליטי קל ושינה טובה כדי להגיע רענן לאינטרוולים.</p>
+            </div>
+            <div class="bg-slate-800/70 rounded-xl p-3 border border-blue-500/40">
+              <div class="flex items-center justify-between mb-1">
+                <span class="font-bold text-white">חמישי (24.12)</span>
+                <span class="text-xs text-blue-400 font-bold">אימון מפתח</span>
+              </div>
+              <p class="text-xs text-slate-300">אינטרוולים 6×400 מטר (קצב 4:20–4:40) עם 90 שניות מנוחה בין מקטעים.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Phase 2 -->
+        <div class="glass-card rounded-2xl p-5 border-r-4 border-r-amber-500">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <span class="text-xs font-bold text-amber-400">שלב 2 • 28 בדצמבר – 3 בינואר</span>
+              <h3 class="text-lg font-extrabold text-white">שבוע אינטרוולים אחרון</h3>
+            </div>
+            <span class="text-xs bg-slate-700 text-slate-300 font-semibold px-3 py-1 rounded-full">שבוע הבא</span>
+          </div>
+          <p class="text-sm text-slate-300 mb-3">שמירה על בסיס אירובי נקי לצד אימון מהירות אחרון וחד לפני הורדת העומס:</p>
+          <ul class="space-y-2 text-xs text-slate-300 list-disc list-inside">
+            <li>2 ריצות בסיס קלות (4.5–5 ק״מ) בשמירה על דופק נוח (Zone 2–3).</li>
+            <li>אימון אינטרוולים אחרון וחד: <strong class="text-white">8×200 מטר</strong> מהירים או פארטלק בעליות קלות.</li>
+            <li>בלי דדליפטים כבדים שמעמיסים על הגב התחתון.</li>
+          </ul>
+        </div>
+
+        <!-- Phase 3 -->
+        <div class="glass-card rounded-2xl p-5 border-r-4 border-r-rose-500">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <span class="text-xs font-bold text-rose-400">שלב 3 • 4–12 בינואר</span>
+              <h3 class="text-lg font-extrabold text-white">שבוע טייפר (הורדת עומס)</h3>
+            </div>
+            <span class="text-xs bg-rose-500/20 text-rose-400 font-bold px-3 py-1 rounded-full">הגעה לשיא</span>
+          </div>
+          <ul class="space-y-2 text-xs text-slate-300 list-disc list-inside">
+            <li>הורדת נפח משמעותית — רק ריצות קלות וקצרות (3–3.5 ק״מ).</li>
+            <li>שילוב של 3–4 ״מתגברות״ (Strides) של 15–20 שניות לשמירה על תחושת מהירות.</li>
+            <li>יומיים לפני ה-12.1: מנוחה מלאה, העמסת פחמימות קלה, נוזלים ושינה איכותית.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================= TAB 4: BIOMECHANICS & RECOVERY ======================= -->
+    <section id="tab-bio" class="tab-section hidden space-y-6">
+      <div>
+        <h2 class="text-2xl font-black text-white">ביומכניקה והתאוששות</h2>
+        <p class="text-sm text-slate-400">הדגשים האישיים שלך לריצה נקייה, הגנה על הברכיים והגב התחתון</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="glass-card rounded-2xl p-5">
+          <div class="flex items-center gap-3 mb-3">
+            <div class="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center font-black">1</div>
+            <h3 class="text-lg font-extrabold text-white">טכניקת ״פסי רכבת״</h3>
+          </div>
+          <p class="text-sm text-slate-300 leading-relaxed">
+            שמור על מרווח קטן וקבוע (10–15 ס״מ) בין כפות הרגליים לאורך הריצה. זה מונע את חיכוך הברכיים (crossover gait / valgus) ומפחית עומס מהמפרקים — במיוחד כשמגבירים מהירות באינטרוולים.
+          </p>
+        </div>
+
+        <div class="glass-card rounded-2xl p-5">
+          <div class="flex items-center gap-3 mb-3">
+            <div class="w-10 h-10 rounded-xl bg-blue-500/20 text-blue-400 flex items-center justify-center font-black">2</div>
+            <h3 class="text-lg font-extrabold text-white">Short Foot ופלטפוס (Hoka)</h3>
+          </div>
+          <p class="text-sm text-slate-300 leading-relaxed">
+            בגלל הפלטפוס הגמיש, בצע 5–6 חזרות של <em>Short Foot</em> (קיצור והרמת הקשת בלי לכווץ את האצבעות) לפני כל ריצה + תרגילי <em>Monster Walks</em> עם גומייה להדלקת הישבן הצידי.
+          </p>
+        </div>
+
+        <div class="glass-card rounded-2xl p-5">
+          <div class="flex items-center gap-3 mb-3">
+            <div class="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center font-black">3</div>
+            <h3 class="text-lg font-extrabold text-white">הגנה על האוזניים בקור</h3>
+          </div>
+          <p class="text-sm text-slate-300 leading-relaxed">
+            בריצות ערב/בוקר קרות בעמק (כמו בשבוע שעבר), שים סרט מצח או כובע ריצה דק שמכסה את האוזניים כדי למנוע התכווצות כלי דם וכאב חד בכניסה הביתה לחום.
+          </p>
+        </div>
+
+        <div class="glass-card rounded-2xl p-5">
+          <div class="flex items-center gap-3 mb-3">
+            <div class="w-10 h-10 rounded-xl bg-rose-500/20 text-rose-400 flex items-center justify-center font-black">4</div>
+            <h3 class="text-lg font-extrabold text-white">תזונה, מים וקריאטין</h3>
+          </div>
+          <p class="text-sm text-slate-300 leading-relaxed">
+            <strong>לפני ריצה:</strong> פחמימה קלה (בננה/תמרים/טוסט עם דבש) בלי חלב. <br />
+            <strong>אחרי ריצה:</strong> ארוחה מלאה של פחמימה + חלבון איכותי, מים בהדרגה וכפית קריאטין יומית להתאוששות שרירית.
+          </p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="md:hidden fixed bottom-0 left-0 right-0 z-30 glass-card border-t border-slate-700/80 px-2 py-2 flex items-center justify-around">
+    <button onclick="switchTab('overview')" id="mob-tab-overview" class="mob-tab flex flex-col items-center gap-1 px-3 py-1.5 rounded-xl text-emerald-400 text-[11px] font-bold">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" /></svg>
+      <span>סקירה</span>
+    </button>
+    <button onclick="switchTab('analytics')" id="mob-tab-analytics" class="mob-tab flex flex-col items-center gap-1 px-3 py-1.5 rounded-xl text-slate-400 text-[11px] font-bold">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" /></svg>
+      <span>גרפים</span>
+    </button>
+    <button onclick="switchTab('plan')" id="mob-tab-plan" class="mob-tab flex flex-col items-center gap-1 px-3 py-1.5 rounded-xl text-slate-400 text-[11px] font-bold">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
+      <span>תוכנית</span>
+    </button>
+    <button onclick="switchTab('bio')" id="mob-tab-bio" class="mob-tab flex flex-col items-center gap-1 px-3 py-1.5 rounded-xl text-slate-400 text-[11px] font-bold">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" /></svg>
+      <span>ביומכניקה</span>
+    </button>
+  </nav>
+
+  <!-- Add Run Modal -->
+  <div id="add-run-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
+    <div class="glass-card rounded-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto p-5 sm:p-6 shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-xl font-black text-white">הוספת ריצה חדשה</h3>
+        <button onclick="closeAddRunModal()" class="text-slate-400 hover:text-white p-1">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+        </button>
+      </div>
+
+      <form id="add-run-form" onsubmit="handleAddRun(event)" class="space-y-4">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">תאריך</label>
+            <input type="date" id="run-date" required class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">מרחק (ק״מ)</label>
+            <input type="number" step="0.01" id="run-distance" required placeholder="4.50" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">זמן כולל</label>
+            <input type="text" id="run-time" required placeholder="25:52" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">קצב ממוצע</label>
+            <input type="text" id="run-pace" required placeholder="5:45" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">קצב שיא</label>
+            <input type="text" id="run-best-pace" placeholder="4:50" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">דופק ממוצע</label>
+            <input type="number" id="run-hr" required placeholder="145" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">דופק מרבי</label>
+            <input type="number" id="run-max-hr" placeholder="165" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">קאדנס (צל״ד)</label>
+            <input type="number" id="run-cadence" required placeholder="166" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">מגע קרקע (ms)</label>
+            <input type="number" id="run-gct" required placeholder="268" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">יחס אנכי (%)</label>
+            <input type="number" step="0.1" id="run-vertical" placeholder="9.0" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">אורך צעד (מ׳)</label>
+            <input type="number" step="0.01" id="run-stride" placeholder="1.06" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">הערות (תחושה, ברכיים, גב, מזג אוויר)</label>
+          <textarea id="run-notes" rows="2" placeholder="איך הרגישו הרגליים?" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500"></textarea>
+        </div>
+
+        <div class="flex items-center gap-3 pt-2">
+          <button type="submit" class="flex-1 bg-emerald-500 hover:bg-emerald-600 text-white font-bold py-2.5 rounded-xl transition">שמור ריצה</button>
+          <button type="button" onclick="closeAddRunModal()" class="px-5 py-2.5 bg-slate-700 hover:bg-slate-600 text-slate-200 font-bold rounded-xl transition">ביטול</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 hidden bg-emerald-600 text-white text-sm font-bold px-4 py-2.5 rounded-xl shadow-xl">
+    הפעולה בוצעה בהצלחה
+  </div>
+
+  <script>
+    // Initial Real User Data from Garmin Forerunner 165
+    const DEFAULT_RUNS = [
+      {
+        id: 'run-1',
+        date: '2026-12-17',
+        distance: 4.50,
+        time: '25:52',
+        avgPace: '5:45',
+        bestPace: '4:51',
+        avgHR: 138,
+        maxHR: 152,
+        cadence: 166,
+        maxCadence: 175,
+        gct: 267,
+        verticalRatio: 9.1,
+        strideLength: 1.06,
+        avgPower: 244,
+        aerobicTE: 2.5,
+        notes: 'ריצת בסיס מעולה, קלה ויציבה. כאב קל באוזניים מהקור, גב וארבע ראשי בקטנה ונעלם.'
+      },
+      {
+        id: 'run-2',
+        date: '2026-12-20',
+        distance: 4.70,
+        time: '25:05',
+        avgPace: '5:20',
+        bestPace: '4:14',
+        avgHR: 180,
+        maxHR: 201,
+        cadence: 167,
+        maxCadence: 178,
+        gct: 261,
+        verticalRatio: 8.7,
+        strideLength: 1.13,
+        avgPower: 265,
+        aerobicTE: 3.5,
+        notes: 'ריצת טמפו חזקה! עצירה קצרה להורדת דופק לפני ספרינט סיום ב-4:14.'
+      },
+      {
+        id: 'run-3',
+        date: '2026-12-22',
+        distance: 5.05,
+        time: '31:33',
+        avgPace: '6:14',
+        bestPace: '5:26',
+        avgHR: 147,
+        maxHR: 167,
+        cadence: 161,
+        maxCadence: 167,
+        gct: 281,
+        verticalRatio: 9.6,
+        strideLength: 1.00,
+        avgPower: 240,
+        aerobicTE: 2.6,
+        notes: 'ריצת נפח קלה בגבעות גבת (עלייה-ירידה). ברכיים וגב מעולה, רק ארבע ראשי ותאומים.'
+      }
+    ];
+
+    const DEFAULT_CHECKLIST = [
+      { id: 'chk-1', text: 'תרגילי Short Foot (חיזוק קשת כף הרגל)', done: false },
+      { id: 'chk-2', text: 'Monster Walks / הרמות רגל הצידה (ייצוב אגן)', done: false },
+      { id: 'chk-3', text: 'כוס מים + כפית קריאטין יומית', done: false },
+      { id: 'chk-4', text: 'תזונה מאוזנת (פחמימה + חלבון להתאוששות)', done: false }
+    ];
+
+    let runs = [];
+    let checklist = [];
+    let paceHrChartInstance = null;
+    let bioChartInstance = null;
+
+    // Helper: Parse pace "MM:SS" to total seconds
+    function paceToSeconds(paceStr) {
+      if (!paceStr || !paceStr.includes(':')) return 0;
+      const [m, s] = paceStr.split(':').map(Number);
+      return (m || 0) * 60 + (s || 0);
+    }
+
+    // Helper: Format seconds to "MM:SS"
+    function secondsToPace(sec) {
+      const m = Math.floor(sec / 60);
+      const s = Math.round(sec % 60);
+      return `${m}:${s.toString().padStart(2, '0')}`;
+    }
+
+    // Helper: Format date "YYYY-MM-DD" to "DD/MM"
+    function formatDateShort(dateStr) {
+      const parts = dateStr.split('-');
+      if (parts.length !== 3) return dateStr;
+      return `${parts[2]}/${parts[1]}`;
+    }
+
+    // Show toast notification
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      setTimeout(() => t.classList.add('hidden'), 2600);
+    }
+
+    // Load data from localStorage
+    function loadState() {
+      try {
+        const savedRuns = localStorage.getItem('yom_sayerot_runs');
+        runs = savedRuns ? JSON.parse(savedRuns) : [...DEFAULT_RUNS];
+        const savedChk = localStorage.getItem('yom_sayerot_checklist');
+        checklist = savedChk ? JSON.parse(savedChk) : [...DEFAULT_CHECKLIST];
+      } catch (e) {
+        runs = [...DEFAULT_RUNS];
+        checklist = [...DEFAULT_CHECKLIST];
+      }
+      // Sort runs chronologically
+      runs.sort((a, b) => a.date.localeCompare(b.date));
+    }
+
+    function saveRuns() {
+      localStorage.setItem('yom_sayerot_runs', JSON.stringify(runs));
+    }
+
+    function saveChecklist() {
+      localStorage.setItem('yom_sayerot_checklist', JSON.stringify(checklist));
+    }
+
+    // Calculate countdown to Jan 12, 2027
+    function updateCountdown() {
+      const target = new Date('2027-01-12T00:00:00');
+      const now = new Date();
+      const diffMs = target - now;
+      const diffDays = Math.max(0, Math.ceil(diffMs / (1000 * 60 * 60 * 24)));
+      document.getElementById('countdown-days').textContent = `${diffDays} ימים`;
+      document.getElementById('banner-days').textContent = diffDays;
+    }
+
+    // Render KPIs and Overview Cards
+    function renderOverview() {
+      if (runs.length === 0) {
+        document.getElementById('kpi-distance').textContent = '0.00';
+        document.getElementById('kpi-runs-count').textContent = '0 ריצות';
+        document.getElementById('kpi-cadence').textContent = '--';
+        document.getElementById('kpi-best-pace').textContent = '--:--';
+        document.getElementById('kpi-gct').textContent = '--';
+        document.getElementById('latest-run-card').innerHTML = '<p class="text-slate-400 text-sm">אין ריצות מתועדות עדיין.</p>';
+        return;
+      }
+
+      const totalDist = runs.reduce((sum, r) => sum + Number(r.distance || 0), 0);
+      const avgCad = Math.round(runs.reduce((sum, r) => sum + Number(r.cadence || 0), 0) / runs.length);
+      const avgGct = Math.round(runs.reduce((sum, r) => sum + Number(r.gct || 0), 0) / runs.length);
+
+      let bestPaceSec = Infinity;
+      let bestPaceStr = '--:--';
+      runs.forEach(r => {
+        const p = paceToSeconds(r.bestPace || r.avgPace);
+        if (p > 0 && p < bestPaceSec) {
+          bestPaceSec = p;
+          bestPaceStr = r.bestPace || r.avgPace;
+        }
+      });
+
+      document.getElementById('kpi-distance').textContent = totalDist.toFixed(2);
+      document.getElementById('kpi-runs-count').textContent = `${runs.length} ריצות מתועדות`;
+      document.getElementById('kpi-cadence').textContent = avgCad;
+      document.getElementById('kpi-best-pace').textContent = bestPaceStr;
+      document.getElementById('kpi-gct').textContent = avgGct;
+
+      const latest = runs[runs.length - 1];
+      document.getElementById('latest-run-card').innerHTML = `
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold bg-emerald-500/20 text-emerald-400 px-2.5 py-1 rounded-full">הריצה האחרונה</span>
+            <span class="text-xs text-slate-400">${formatDateShort(latest.date)}</span>
+          </div>
+          <div class="flex items-baseline gap-2">
+            <h3 class="text-2xl font-black text-white">${Number(latest.distance).toFixed(2)} ק״מ</h3>
+            <span class="text-sm font-bold text-emerald-400">@ ${latest.avgPace} /ק״מ</span>
+          </div>
+          <p class="text-xs text-slate-300 mt-2 leading-relaxed">${latest.notes || 'ללא הערות'}</p>
+        </div>
+        <div class="mt-4 pt-3 border-t border-slate-700/70 grid grid-cols-3 gap-2 text-center text-xs">
+          <div class="bg-slate-900/60 rounded-xl py-2">
+            <span class="block text-slate-400">דופק ממוצע</span>
+            <strong class="text-rose-400 font-bold">${latest.avgHR} פ/ד</strong>
+          </div>
+          <div class="bg-slate-900/60 rounded-xl py-2">
+            <span class="block text-slate-400">קאדנס</span>
+            <strong class="text-blue-400 font-bold">${latest.cadence} צל״ד</strong>
+          </div>
+          <div class="bg-slate-900/60 rounded-xl py-2">
+            <span class="block text-slate-400">זמן מגע</span>
+            <strong class="text-amber-400 font-bold">${latest.gct} ms</strong>
+          </div>
+        </div>
+      `;
+    }
+
+    // Render Daily Checklist
+    function renderChecklist() {
+      const container = document.getElementById('checklist-container');
+      container.innerHTML = checklist.map(item => `
+        <div>
+          <input type="checkbox" id="${item.id}" class="checkbox-custom hidden" ${item.done ? 'checked' : ''} onchange="toggleChecklist('${item.id}')" />
+          <label for="${item.id}" class="flex items-center gap-3 p-3 rounded-xl bg-slate-800/70 border border-slate-700/80 hover:border-emerald-500/50 cursor-pointer transition">
+            <span class="check-box w-5 h-5 rounded-md border-2 border-slate-500 flex items-center justify-center shrink-0 transition">
+              <svg class="w-3.5 h-3.5 text-white opacity-0 transition" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+              </svg>
+            </span>
+            <span class="check-text text-sm font-medium text-slate-200 transition">${item.text}</span>
+          </label>
+        </div>
+      `).join('');
+    }
+
+    function toggleChecklist(id) {
+      checklist = checklist.map(c => c.id === id ? { ...c, done: !c.done } : c);
+      saveChecklist();
+    }
+
+    function resetChecklist() {
+      checklist = checklist.map(c => ({ ...c, done: false }));
+      saveChecklist();
+      renderChecklist();
+      showToast('הצ׳ק-ליסט אופס להיום');
+    }
+
+    // Render Runs Table
+    function renderTable() {
+      const tbody = document.getElementById('runs-table-body');
+      document.getElementById('table-count').textContent = `${runs.length} ריצות`;
+      if (runs.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="9" class="text-center py-6 text-slate-400">אין ריצות להצגה</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = [...runs].reverse().map(r => `
+        <tr class="hover:bg-slate-800/50 transition">
+          <td class="px-4 py-3 font-bold text-white whitespace-nowrap">${formatDateShort(r.date)}</td>
+          <td class="px-4 py-3 text-emerald-400 font-bold whitespace-nowrap">${Number(r.distance).toFixed(2)} ק״מ</td>
+          <td class="px-4 py-3 text-slate-300 whitespace-nowrap">${r.time}</td>
+          <td class="px-4 py-3 whitespace-nowrap">
+            <span class="text-white font-semibold">${r.avgPace}</span>
+            ${r.bestPace ? `<span class="text-xs text-slate-400"> (${r.bestPace})</span>` : ''}
+          </td>
+          <td class="px-4 py-3 whitespace-nowrap">
+            <span class="text-rose-400 font-semibold">${r.avgHR}</span>
+            ${r.maxHR ? `<span class="text-xs text-slate-400"> / ${r.maxHR}</span>` : ''}
+          </td>
+          <td class="px-4 py-3 text-blue-400 font-semibold whitespace-nowrap">${r.cadence}</td>
+          <td class="px-4 py-3 text-slate-300 whitespace-nowrap">${r.gct} ms / ${r.verticalRatio || '--'}%</td>
+          <td class="px-4 py-3 text-xs text-slate-300 max-w-xs">${r.notes || '-'}</td>
+          <td class="px-4 py-3 text-center">
+            <button onclick="deleteRun('${r.id}')" class="text-slate-500 hover:text-rose-400 transition p-1" title="מחק ריצה">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
+            </button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    // Render Chart.js Graphs
+    function renderCharts() {
+      const labels = runs.map(r => formatDateShort(r.date));
+      const paceSecs = runs.map(r => paceToSeconds(r.avgPace));
+      const avgHRs = runs.map(r => r.avgHR);
+      const cadences = runs.map(r => r.cadence);
+      const gcts = runs.map(r => r.gct);
+
+      Chart.defaults.color = '#94a3b8';
+      Chart.defaults.font.family = 'Heebo';
+
+      // Chart 1: Pace & Heart Rate
+      const ctx1 = document.getElementById('paceHrChart').getContext('2d');
+      if (paceHrChartInstance) paceHrChartInstance.destroy();
+      paceHrChartInstance = new Chart(ctx1, {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [
+            {
+              label: 'קצב ממוצע (ד״ק/ק״מ)',
+              data: paceSecs,
+              backgroundColor: 'rgba(16, 185, 129, 0.75)',
+              borderColor: '#10b981',
+              borderWidth: 1,
+              borderRadius: 8,
+              yAxisID: 'yPace',
+            },
+            {
+              label: 'דופק ממוצע (פ/ד)',
+              data: avgHRs,
+              type: 'line',
+              borderColor: '#f43f5e',
+              backgroundColor: '#f43f5e',
+              tension: 0.35,
+              borderWidth: 3,
+              pointRadius: 5,
+              yAxisID: 'yHR',
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            tooltip: {
+              callbacks: {
+                label: (ctx) => {
+                  if (ctx.datasetIndex === 0) return `קצב: ${secondsToPace(ctx.raw)} /ק״מ`;
+                  return `דופק: ${ctx.raw} פ/ד`;
+                }
+              }
+            }
+          },
+          scales: {
+            yPace: {
+              type: 'linear',
+              position: 'right',
+              min: 240,
+              ticks: {
+                callback: (val) => secondsToPace(val)
+              },
+              grid: { color: 'rgba(51, 65, 85, 0.4)' }
+            },
+            yHR: {
+              type: 'linear',
+              position: 'left',
+              min: 110,
+              max: 210,
+              grid: { drawOnChartArea: false }
+            }
+          }
+        }
+      });
+
+      // Chart 2: Biomechanics (Cadence & GCT)
+      const ctx2 = document.getElementById('bioChart').getContext('2d');
+      if (bioChartInstance) bioChartInstance.destroy();
+      bioChartInstance = new Chart(ctx2, {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [
+            {
+              label: 'קאדנס (צל״ד)',
+              data: cadences,
+              borderColor: '#3b82f6',
+              backgroundColor: 'rgba(59, 130, 246, 0.15)',
+              tension: 0.3,
+              borderWidth: 3,
+              pointRadius: 5,
+              fill: true,
+              yAxisID: 'yCad',
+            },
+            {
+              label: 'זמן מגע (ms)',
+              data: gcts,
+              borderColor: '#f59e0b',
+              backgroundColor: '#f59e0b',
+              tension: 0.3,
+              borderWidth: 3,
+              pointRadius: 5,
+              borderDash: [5, 5],
+              yAxisID: 'yGct',
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            yCad: {
+              type: 'linear',
+              position: 'right',
+              min: 150,
+              max: 180,
+              grid: { color: 'rgba(51, 65, 85, 0.4)' }
+            },
+            yGct: {
+              type: 'linear',
+              position: 'left',
+              min: 240,
+              max: 300,
+              grid: { drawOnChartArea: false }
+            }
+          }
+        }
+      });
+    }
+
+    // Tab switching logic
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-section').forEach(sec => sec.classList.add('hidden'));
+      document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+
+      // Desktop buttons
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.remove('tab-active');
+        btn.classList.add('text-slate-300', 'hover:bg-slate-800');
+      });
+      const activeDesk = document.getElementById(`tab-btn-${tabId}`);
+      if (activeDesk) {
+        activeDesk.classList.add('tab-active');
+        activeDesk.classList.remove('text-slate-300', 'hover:bg-slate-800');
+      }
+
+      // Mobile buttons
+      document.querySelectorAll('.mob-tab').forEach(btn => {
+        btn.classList.remove('text-emerald-400');
+        btn.classList.add('text-slate-400');
+      });
+      const activeMob = document.getElementById(`mob-tab-${tabId}`);
+      if (activeMob) {
+        activeMob.classList.add('text-emerald-400');
+        activeMob.classList.remove('text-slate-400');
+      }
+
+      if (tabId === 'analytics') {
+        setTimeout(renderCharts, 50);
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Modal controls
+    function openAddRunModal() {
+      const today = new Date().toISOString().split('T')[0];
+      document.getElementById('run-date').value = today;
+      document.getElementById('add-run-modal').classList.remove('hidden');
+      document.getElementById('add-run-modal').classList.add('flex');
+    }
+
+    function closeAddRunModal() {
+      document.getElementById('add-run-modal').classList.add('hidden');
+      document.getElementById('add-run-modal').classList.remove('flex');
+    }
+
+    function handleAddRun(e) {
+      e.preventDefault();
+      const newRun = {
+        id: 'run-' + Date.now(),
+        date: document.getElementById('run-date').value,
+        distance: parseFloat(document.getElementById('run-distance').value),
+        time: document.getElementById('run-time').value.trim(),
+        avgPace: document.getElementById('run-pace').value.trim(),
+        bestPace: document.getElementById('run-best-pace').value.trim(),
+        avgHR: parseInt(document.getElementById('run-hr').value, 10),
+        maxHR: parseInt(document.getElementById('run-max-hr').value, 10) || null,
+        cadence: parseInt(document.getElementById('run-cadence').value, 10),
+        gct: parseInt(document.getElementById('run-gct').value, 10),
+        verticalRatio: parseFloat(document.getElementById('run-vertical').value) || null,
+        strideLength: parseFloat(document.getElementById('run-stride').value) || null,
+        notes: document.getElementById('run-notes').value.trim()
+      };
+
+      runs.push(newRun);
+      runs.sort((a, b) => a.date.localeCompare(b.date));
+      saveRuns();
+      renderOverview();
+      renderTable();
+      if (!document.getElementById('tab-analytics').classList.contains('hidden')) {
+        renderCharts();
+      }
+      document.getElementById('add-run-form').reset();
+      closeAddRunModal();
+      showToast('הריצה נשמרה בהצלחה!');
+    }
+
+    function deleteRun(id) {
+      runs = runs.filter(r => r.id !== id);
+      saveRuns();
+      renderOverview();
+      renderTable();
+      renderCharts();
+      showToast('הריצה נמחקה');
+    }
+
+    // Initialize Dashboard
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      updateCountdown();
+      renderOverview();
+      renderChecklist();
+      renderTable();
+      renderCharts();
+    });
+  </script>
+</body>
+</html>
